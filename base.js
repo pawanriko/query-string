@@ -426,7 +426,13 @@ function arrayFromIndexes(object) {
 	return Object.keys(object)
 		// eslint-disable-next-line unicorn/require-array-sort-compare -- The default string sort is what puts `01` and `1` in the same order.
 		.toSorted()
-		.toSorted((a, b) => Number(a) - Number(b))
+		.toSorted((a, b) => {
+			// Compare the decimal strings exactly: indices past `Number.MAX_SAFE_INTEGER` can round to the same `Number`, which would leave them in string order.
+			const left = a.replace(/^0+/v, '');
+			const right = b.replace(/^0+/v, '');
+
+			return left === right ? 0 : (left.length - right.length || (left < right ? -1 : 1));
+		})
 		.map(key => object[key]);
 }
 

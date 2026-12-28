@@ -1114,6 +1114,9 @@ test('index array format preserves distinct explicit index strings', () => {
 	assert.deepEqual(structuredClone(queryString.parse('foo[01]=a&foo[1]=b', {arrayFormat: 'index'})), {foo: ['a', 'b']});
 	assert.deepEqual(structuredClone(queryString.parse('foo[9007199254740992]=a&foo[9007199254740993]=b', {arrayFormat: 'index'})), {foo: ['a', 'b']});
 	assert.deepEqual(structuredClone(queryString.parse('foo[01]=a&foo[01]=b', {arrayFormat: 'index'})), {foo: ['b']});
+	// Both indices round to the same `Number`, so a numeric comparison cannot order them.
+	assert.deepEqual(structuredClone(queryString.parse('foo[9999999999999999]=a&foo[10000000000000000]=b', {arrayFormat: 'index'})), {foo: ['a', 'b']});
+	assert.deepEqual(structuredClone(queryString.parse('foo[10000000000000000]=b&foo[9999999999999999]=a', {arrayFormat: 'index'})), {foo: ['a', 'b']});
 });
 
 test('index array format does not let a later explicit index drop an entry written without one', () => {
